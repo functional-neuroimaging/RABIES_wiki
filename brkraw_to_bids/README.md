@@ -19,15 +19,25 @@ Use the same `<input_directory_with_your_bruker_files>` for `bids_helper` and `b
 
 You should also consult this pre-existing documentation https://github.com/CoBrALab/documentation/wiki/bruker2nifti-conversion, which provides instructions on how to fill each column of the excel sheet with an example.
 
-### 1. Identify the right scans with the dataset datasheet
+### 1. Identify the right scans
 You will need to gather the necessary information from the dataset datasheet that contains the MRI acquisition details, where the header generally looks like this:
 
 <img width="689" height="1026" alt="image" src="https://github.com/user-attachments/assets/e8362d70-69ce-48fb-a418-8b48aa27cc52" />
 
-The header should be listing which set of scans that were acquired at each session, in this example the last one EPI_...Pv6 (NR=2200) is the most important, as this is the main functional scan. There is also a structural scan '4CH_RARET2STD_400um' that could be used. The next column gives the scan number, which corresponds to the order in which the scan was acquired (here it is saying to use 'E5' as the functional image). The E number is what goes in the **`ScanID`** column of the excel sheet (E5 → `ScanID` 5); `RecoID` is the reconstruction number and is normally 1, leave it as `bids_helper` filled it. **HOWEVER, YOU CANNOT TRUST THAT THIS SCAN NUMBER IS ALWAYS RIGHT FOR ALL SCANS IN THE DATASET, AND YOU SHOULD ALWAYS CONFIRM BY SCROLLING DOWN TO INSPECT THE DATA FOR EACH INDIVIDUAL SCAN**. You scroll below, and you can consult each scan like this:
+The header should be listing which set of scans that were acquired at each session, in this example the last one EPI_...Pv6 (NR=2200) is the most important, as this is the main functional scan. There is also a structural scan '4CH_RARET2STD_400um' that could be used. The next column gives the scan number, which corresponds to the order in which the scan was acquired (here it is saying to use 'E5' as the functional image). The E number is what goes in the **`ScanID`** column of the excel sheet (E5 → `ScanID` 5); `RecoID` is the reconstruction number and is normally 1, leave it as `bids_helper` filled it. **HOWEVER, YOU CANNOT TRUST THAT THIS SCAN NUMBER IS ALWAYS RIGHT FOR ALL SCANS IN THE DATASET, AND YOU SHOULD ALWAYS CONFIRM BY SCROLLING DOWN TO INSPECT THE DATA FOR EACH INDIVIDUAL SCAN**. You scroll below, and you can consult each session like this:
 
 <img width="1176" height="779" alt="image" src="https://github.com/user-attachments/assets/95387970-1994-4b67-b2d5-7fae422123c8" />
 Here for ag220801a, the functional scan is E5 (meaning `ScanID` 5) and the anatomical scan 'RARET2' is E4 (i.e. `ScanID` 4), the same as in the general instructions. But for ag220802b to the right, you can see it is labeled as E9, meaning you should keep the row with `ScanID` 9 for that scan - you must doublecheck for all of them. Also look out for scans flagged as failed or repeated in the datasheet notes.
+
+#### How to double check the scan metadata
+
+The folders containing the raw data (that you transferred from the NAS) are organized as follows: each folder (ag220801a) corresponds to one session, each subfolder (e.g. '5') corresponds to one scan ('5' refers to scan E5). If you're not sure whether the right scan was recorded on the datasheet or you just want to double check, go inside the scan folder and click on the file called 'method'. This file can be opened in any text editor or vscode and it contains a list of all sequence parameters.
+
+On line 9 of the file you can see the type of sequence (an EPI if it was a functional scan, a RARE if it was anatomical). 
+
+On line 20 of the method file you can see the number of repetitions (aka the number of timepoints in the functional scan). If it says ##$PVM_NRepetitions=1 that means only 1 timepoint was acquired (it was a test scan and not the real one). Make sure the number of timepoints and other scan information matches what you expect. 
+
+<img width="722" height="487" alt="Screenshot 2026-12-03 1120531" src="https://github.com/user-attachments/assets/96c384fc-7f4b-46dd-9a04-226bd59b3f2f" />
 
 ### 2. Delete the rows you don't want
 Every row left in the sheet is converted. Delete the whole row for every scan you don't want (e.g. the EPI test scans, field maps, extra anatomical scans). Don't delete or rename any column.
